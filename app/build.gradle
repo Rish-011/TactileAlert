@@ -1,0 +1,45 @@
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android'; id 'org.jetbrains.kotlin.plugin.compose'; id 'com.google.devtools.ksp' }
+android {
+ namespace 'org.tactilealert'; compileSdk 36
+ defaultConfig { applicationId 'org.tactilealert'; minSdk 30; targetSdk 36; versionCode 6; versionName '1.1-debug'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
+ androidResources { noCompress += ["tflite", "onnx"] }
+ buildFeatures { compose true; buildConfig true }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
+ kotlinOptions { jvmTarget = '21' }
+ lint { abortOnError true; checkReleaseBuilds true }
+ packaging { resources { excludes += ['/META-INF/{AL2.0,LGPL2.1}'] } }
+}
+ksp { arg('room.schemaLocation', "$projectDir/schemas") }
+dependencies {
+ implementation project(':core')
+ implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.23.2'
+ implementation 'com.google.ai.edge.litert:litert:1.4.2'
+ implementation 'com.google.ai.edge.litert:litert-api:1.4.2'
+ implementation platform('androidx.compose:compose-bom:2025.04.01')
+ implementation 'androidx.activity:activity-compose:1.10.1'
+ implementation 'androidx.compose.material3:material3'
+ implementation 'androidx.compose.ui:ui-tooling-preview'
+ implementation 'androidx.navigation:navigation-compose:2.9.0'
+ implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.0'
+ implementation 'androidx.datastore:datastore-preferences:1.1.4'
+ implementation 'androidx.room:room-runtime:2.7.1'
+ implementation 'androidx.room:room-ktx:2.7.1'
+ ksp 'androidx.room:room-compiler:2.7.1'
+ implementation 'androidx.work:work-runtime-ktx:2.10.1'
+ testImplementation 'junit:junit:4.13.2'
+ androidTestImplementation platform('androidx.compose:compose-bom:2025.04.01')
+ androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+ androidTestImplementation 'androidx.compose.ui:ui-test-junit4-accessibility'
+ androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+ androidTestImplementation 'androidx.test.espresso:espresso-accessibility:3.7.0'
+}
+// Inspect final merged manifests, including dependency contributions. Runs on every APK build.
+def offlineCheck = tasks.register('verifyOfflineManifest') {
+ dependsOn 'processDebugMainManifest'
+ doLast {
+  def manifests = fileTree(layout.buildDirectory) { include '**/merged_manifests/**/AndroidManifest.xml'; include '**/merged_manifest/**/AndroidManifest.xml' }
+  if (manifests.empty) throw new GradleException('No merged manifest found')
+  manifests.each { if (it.text.contains('android.permission.INTERNET')) throw new GradleException('Offline guarantee violated: INTERNET in ' + it) }
+ }
+}
+tasks.matching { it.name in ['assembleDebug', 'testDebugUnitTest', 'lintDebug'] }.configureEach { dependsOn offlineCheck }
