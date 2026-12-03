@@ -4,7 +4,7 @@ A native, offline Android assistive app written in Kotlin, Jetpack Compose and M
 
 ## Download
 
-Get the installable debug APK from [GitHub Releases](https://github.com/Rish-011/TactileAlert/releases/latest). Build caches, local SDK settings, historical APKs and raw device logs are excluded from source control. References to `artifacts/` in the development reports describe local verification outputs.
+The complete source and bundled offline models are available here. Build the APK using the commands below. The prebuilt APK is not attached to the release because its upload was interrupted; [release notes and checksum](https://github.com/Rish-011/TactileAlert/releases/latest) are available. Build caches, local SDK settings, historical APKs and raw device logs are excluded from source control. References to `artifacts/` in the development reports describe local verification outputs.
 
 ## Build and install
 
